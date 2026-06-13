@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PopularDrive - O App Mais Barato</title>
+    <style>
+        :root {
+            --primary-color: #2e7d32; /* Verde econômico */
+            --bg-color: #f5f5f5;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 412px; /* Tamanho padrão de celular */
+            height: 100vh;
+            max-height: 850px;
+            background: var(--card-bg);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+
+        /* Topo do App */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        /* Simulação do Mapa */
+        .map-placeholder {
+            flex: 1;
+            background-color: #e0e0e0;
+            background-image: radial-gradient(#bdbdbd 1px, transparent 1px);
+            background-size: 20px 20px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .marker {
+            width: 20px;
+            height: 20px;
+            background: #d32f2f;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            position: absolute;
+        }
+
+        /* Formulário de Pedido */
+        .ride-panel {
+            background: white;
+            padding: 20px;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.05);
+        }
+
+        .input-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .info-badge {
+            background: #e8f5e9;
+            color: var(--primary-color);
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: #1b5e20;
+        }
+
+        /* Tela de Resultado */
+        .result-screen {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            border: 2px dashed var(--primary-color);
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+
+        .price-tag {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .details {
+            font-size: 0.9rem;
+            color: #555;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        🚕 PopularDrive Eco
+    </header>
+
+    <div class="map-placeholder">
+        <div class="marker" style="top: 40%; left: 50%;"></div>
+        <span style="color: #888; font-size: 0.9rem;">Mapa em tempo real</span>
+    </div>
+
+    <div class="ride-panel">
+        <div class="info-badge">
+            ✓ Aceitamos carros a partir de 2006 | Tarifas 25% mais baratas
+        </div>
+
+        <div class="input-group">
+            <label for="destino">Para onde vamos?</label>
+            <input type="text" id="destino" placeholder="Digite o endereço de destino" value="Centro da Cidade, 150">
+        </div>
+
+        <div class="input-group">
+            <label for="distancia">Distância Estimada (em KM)</label>
+            <input type="number" id="distancia" placeholder="Ex: 7.5" value="5.2" step="0.1">
+        </div>
+
+        <button onclick="calcularCorrida()">Calcular Valor Mais Baixo</button>
+
+        <div id="resultado" class="result-screen">
+            <h4 style="text-align: center;">Viagem Econômica Disponível!</h4>
+            <div class="price-tag" id="preco-final">R$ 0,00</div>
+            <div class="details">
+                <p>• <strong>Categoria:</strong> Popular (Carros 2006+)</p>
+                <p id="detalhe-km">• Distância: 0 KM</p>
+                <p style="color: #2e7d32; font-size: 0.8rem; margin-top: 5px;">
+                    * Taxa de app reduzida. O motorista fica com 88% do valor!
+                </p>
+            </div>
+            <button style="margin-top: 10px; background-color: #333;" onclick="confirmarCorrida()">Solicitar Motorista Agora</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function calcularCorrida() {
+        const distanciaInput = document.getElementById('distancia').value;
+        const destinoInput = document.getElementById('destino').value;
+        const resultadoDiv = document.getElementById('resultado');
+        const precoFinalSpan = document.getElementById('preco-final');
+        const detalheKmP = document.getElementById('detalhe-km');
+
+        if (!distanciaInput || distanciaInput <= 0 || !destinoInput) {
+            alert('Por favor, insira um destino e uma distância válida.');
+            return;
+        }
+
+        const distancia = parseFloat(distanciaInput);
+
+        // CONFIGURAÇÃO DA TARIFA LOW-COST (Preços menores que o mercado padrão)
+        const TARIFA_BASE = 3.00;       // Uber costuma ser mais alta
+        const PRECO_POR_KM = 1.35;      // Valor reduzido focado em carros antigos/populares
+        const PRECO_MINUTO_EST = 0.15;  // Estimativa de tempo (calculada automaticamente abaixo)
+        
+        // Simulação de tempo de trânsito (aproximadamente 2 minutos por KM)
+        const tempoEstimadoMinutos = distancia * 2; 
+
+        // Cálculo da Fórmula
+        let valorTotal = TARIFA_BASE + (distancia * PRECO_POR_KM) + (tempoEstimadoMinutos * PRECO_MINUTO_EST);
+
+        // Preço Mínimo Garantido para o motorista não sair no prejuízo
+        const VALOR_MINIMO = 6.00;
+        if (valorTotal < VALOR_MINIMO) {
+            valorTotal = VALOR_MINIMO;
+        }
+
+        // Atualiza a tela com os valores reais
+        precoFinalSpan.innerText = `R$ ${valorTotal.toFixed(2).replace('.', ',')}`;
+        detalheKmP.innerHTML = `• Distância: <strong>${distancia} KM</strong> (~${Math.round(tempoEstimadoMinutos)} min)`;
+        
+        // Mostra o painel de resultado com efeito de transição simples
+        resultadoDiv.style.display = 'block';
+    }
+
+    function confirmarCorrida() {
+        alert('Buscando motoristas com carros (Ano 2006 a 2026) próximos a você... Aguarde!');
+    }
+</script>
+
+</body>
+</html>
